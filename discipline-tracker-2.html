@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Discipline</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Cinzel:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f2f0f7;
+    --surface: #ffffff;
+    --surface2: #ece8f5;
+    --border: #d8d0ea;
+    --gold: #7a5fa0;
+    --gold-light: #a080c8;
+    --gold-muted: #9070b8;
+    --text: #1e1828;
+    --muted: #4a4260;
+    --red: #b04070;
+    --blue: #5a7abf;
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Cormorant Garamond', serif;
+    min-height: 100vh;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  /* NAV */
+  nav {
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 0.75rem 1.5rem 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .nav-title {
+    font-family: 'Cinzel', serif;
+    font-size: 1.4rem;
+    font-weight: 400;
+    letter-spacing: 0.05em;
+    color: var(--gold);
+    margin-bottom: 0.75rem;
+    text-align: left;
+  }
+
+  .nav-tabs {
+    display: flex;
+    gap: 0;
+  }
+
+  .nav-tab {
+    flex: 1;
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--muted);
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    padding: 0.5rem 0.25rem 0.6rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-weight: 500;
+  }
+
+  .nav-tab .icon { font-size: 1rem; }
+  .nav-tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+  /* PAGES */
+  .page { display: none; padding: 1.25rem 1rem 5rem; }
+  .page.active { display: block; }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+    border: 1px solid var(--border);
+  }
+
+  .card-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    color: var(--text);
+    margin-bottom: 0.75rem;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  /* TODAY CARD */
+  .today-date {
+    font-size: 1.3rem;
+    font-weight: 300;
+    margin-bottom: 0.5rem;
+  }
+
+  .status-badge {
+    display: inline-block;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0.25rem 0.9rem;
+    font-family: 'Cinzel', serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    margin-bottom: 1rem;
+  }
+
+  .status-badge.locked { color: var(--gold); border-color: #9070b8; background: #ede8f8; }
+  .status-badge.unlocked { color: var(--blue); border-color: var(--blue); background: #f0f4fa; }
+
+  .log-btn {
+    background: var(--gold);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 0.65rem 1.5rem;
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: opacity 0.2s;
+    float: right;
+    margin-top: -3.5rem;
+  }
+
+  .log-btn:hover { opacity: 0.85; }
+
+  /* BIG STAT */
+  .big-stat-card {
+    background: #ede8f8;
+    border: 1px solid #c8bce8;
+    border-radius: var(--radius);
+    padding: 1.5rem 1.25rem;
+    margin-bottom: 1rem;
+  }
+
+  .big-stat-text {
+    font-size: 1.65rem;
+    font-weight: 300;
+    line-height: 1.3;
+  }
+
+  .big-stat-text .num {
+    color: var(--red);
+    font-weight: 500;
+    font-style: italic;
+  }
+
+  /* WARDEN QUOTE */
+  .warden-card {
+    background: #e8e2f5;
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+    border: 1px solid var(--border);
+  }
+
+  .warden-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    color: var(--gold);
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+  }
+
+  .warden-quote {
+    font-style: italic;
+    font-size: 1.1rem;
+    font-weight: 300;
+    line-height: 1.5;
+    color: var(--text);
+  }
+
+  /* STAT GRID */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .stat-tile {
+    background: var(--surface2);
+    border-radius: 12px;
+    padding: 1rem;
+  }
+
+  .stat-tile .lbl {
+    font-family: 'Cinzel', serif;
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    color: var(--text);
+    margin-bottom: 0.35rem;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  .stat-tile .val {
+    font-size: 2.2rem;
+    font-weight: 300;
+    color: var(--gold);
+    line-height: 1;
+  }
+
+  .stat-tile .unit {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-top: 0.2rem;
+    font-weight: 400;
+  }
+
+  .stat-tile .bar {
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-top: 0.6rem;
+    overflow: hidden;
+  }
+
+  .stat-tile .bar-fill {
+    height: 100%;
+    background: var(--gold);
+    border-radius: 2px;
+    transition: width 0.6s ease;
+  }
+
+  /* HEATMAP */
+  .heatmap-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 3px;
+    margin-top: 0.75rem;
+  }
+
+  .heatmap-cell {
+    aspect-ratio: 1;
+    border-radius: 4px;
+    background: var(--surface2);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Cinzel', serif;
+    font-size: 0.5rem;
+    color: rgba(30,24,40,0.45);
+    cursor: default;
+    transition: transform 0.1s;
+  }
+
+  .heatmap-cell:hover { transform: scale(1.15); z-index: 2; }
+
+  .heatmap-cell.locked {
+    background: #9070b8;
+    color: rgba(255,255,255,0.75);
+  }
+
+  .heatmap-cell.unlocked {
+    background: #5a7abf;
+    opacity: 0.7;
+    color: rgba(255,255,255,0.75);
+  }
+
+  .heatmap-cell.orgasm::after {
+    content: '';
+    position: absolute;
+    inset: 2px;
+    border-radius: 50%;
+    background: var(--red);
+    opacity: 0.85;
+  }
+
+  .heatmap-cell .day-num {
+    position: relative;
+    z-index: 1;
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .heatmap-month-labels {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 3px;
+    margin-top: 0.4rem;
+    margin-bottom: 0.1rem;
+  }
+
+  .heatmap-dow {
+    font-family: 'Cinzel', serif;
+    font-size: 0.45rem;
+    color: var(--muted);
+    text-align: center;
+    letter-spacing: 0.05em;
+  }
+
+  .heatmap-cell.today { box-shadow: 0 0 0 2px var(--red); }
+
+  .archive-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(30,24,40,0.65);
+    z-index: 400;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 1rem;
+  }
+  .archive-modal.open { display: flex; }
+  .archive-modal-inner {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    width: 100%;
+    max-width: 440px;
+    border: 1px solid var(--border);
+    animation: slideUp 0.25s ease;
+  }
+  @keyframes slideUp { from { transform:translateY(30px);opacity:0; } to { transform:translateY(0);opacity:1; } }
+  .archive-modal-label { font-family:'Cinzel',serif;font-size:0.72rem;letter-spacing:0.12em;color:var(--gold);margin-bottom:0.4rem;font-weight:500; }
+  .archive-modal-date { font-size:1.3rem;margin-bottom:1rem;font-weight:300; }
+  .archive-type-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:0.5rem;margin-bottom:1rem; }
+  .archive-type-btn { background:var(--surface2);border:2px solid transparent;border-radius:8px;padding:0.6rem 0.3rem;cursor:pointer;text-align:center;transition:all 0.15s; }
+  .archive-type-btn .e { font-size:1.2rem;display:block; }
+  .archive-type-btn .n { font-family:'Cinzel',serif;font-size:0.52rem;color:var(--text);letter-spacing:0.05em;margin-top:0.2rem;font-weight:500; }
+  .archive-type-btn.sel { border-color:var(--gold);background:#ede8f8; }
+  .archive-close { width:100%;background:none;border:1px solid var(--border);border-radius:8px;padding:0.6rem;font-family:'Cinzel',serif;font-size:0.65rem;color:var(--muted);cursor:pointer;margin-top:0.25rem;letter-spacing:0.08em; }
+
+  .heatmap-legend {
+    display: flex;
+    gap: 1rem;
+    margin-top: 0.6rem;
+    font-size: 0.7rem;
+    color: var(--muted);
+    align-items: center;
+  }
+
+  .heatmap-legend span {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  /* DONUT */
+  .donut-wrap {
+    display: flex;
+    justify-content: center;
+    margin: 1rem 0;
+  }
+
+  /* LOG FORM */
+  .log-section-title {
+    font-family: 'Cinzel', serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    color: var(--text);
+    margin: 1.25rem 0 0.6rem;
+    font-weight: 500;
+  }
+
+  .type-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+  }
+
+  .type-btn {
+    background: var(--surface2);
+    border: 2px solid transparent;
+    border-radius: 10px;
+    padding: 0.75rem 0.5rem;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+    font-family: 'Cormorant Garamond', serif;
+  }
+
+  .type-btn .emoji { font-size: 1.4rem; display: block; margin-bottom: 0.25rem; }
+  .type-btn .name { color: var(--text); font-family: 'Cinzel', serif; letter-spacing: 0.05em; font-size: 0.62rem; font-weight: 500; }
+  .type-btn.selected { border-color: var(--gold); background: #ede8f8; }
+  .type-btn:hover { border-color: var(--border); }
+
+  .lock-toggle {
+    display: flex;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+  }
+
+  .lock-btn {
+    flex: 1;
+    padding: 0.7rem;
+    border-radius: 10px;
+    border: 2px solid var(--border);
+    background: var(--surface2);
+    cursor: pointer;
+    font-family: 'Cinzel', serif;
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    transition: all 0.2s;
+  }
+
+  .lock-btn.selected-locked { border-color: var(--gold); color: var(--gold); background: #ede8f8; }
+  .lock-btn.selected-unlocked { border-color: var(--blue); color: var(--blue); background: #e8eef8; }
+
+  .notes-input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.75rem;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem;
+    color: var(--text);
+    resize: none;
+    outline: none;
+    transition: border-color 0.2s;
+    min-height: 70px;
+  }
+
+  .notes-input:focus { border-color: var(--gold); }
+  .notes-input::placeholder { color: var(--muted); font-style: italic; }
+
+  .submit-btn {
+    width: 100%;
+    background: var(--gold);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 0.9rem;
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    margin-top: 1rem;
+    transition: opacity 0.2s;
+  }
+
+  .submit-btn:hover { opacity: 0.85; }
+
+  /* LOG LIST */
+  .log-entry {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--border);
+    animation: fadeIn 0.3s ease;
+  }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .log-entry:last-child { border-bottom: none; }
+
+  .log-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--surface2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+
+  .log-icon.orgasm { background: #f5e0ec; }
+  .log-icon.locked { background: #ede8f8; }
+  .log-icon.unlocked { background: #e8eef8; }
+
+  .log-info { flex: 1; }
+
+  .log-title {
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.2;
+  }
+
+  .log-sub {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 0.15rem;
+    font-style: italic;
+  }
+
+  .log-date {
+    font-family: 'Cinzel', serif;
+    font-size: 0.55rem;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .del-log {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 0.8rem;
+    padding: 0.2rem;
+    opacity: 0.5;
+    transition: opacity 0.2s;
+  }
+
+  .del-log:hover { opacity: 1; color: var(--red); }
+
+  /* MONTHLY TABLE */
+  .month-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  .month-table th {
+    font-family: 'Cinzel', serif;
+    font-size: 0.55rem;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    text-align: left;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .month-table td { padding: 0.65rem 0; border-bottom: 1px solid var(--border); }
+  .month-table tr:last-child td { border-bottom: none; }
+  .pct-gold { color: var(--gold); font-weight: 500; }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 5.5rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--text);
+    color: white;
+    padding: 0.6rem 1.2rem;
+    border-radius: 999px;
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    opacity: 0;
+    transition: all 0.3s;
+    pointer-events: none;
+    white-space: nowrap;
+    z-index: 999;
+  }
+
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ROLLING CHART */
+  .rolling-chart {
+    width: 100%;
+    height: 120px;
+    margin-top: 0.5rem;
+  }
+
+  .chart-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.3rem;
+    font-size: 0.6rem;
+    color: var(--muted);
+    font-family: 'Cinzel', serif;
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-title" id="navGreeting">Discipline</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('dashboard')">
+      <span class="icon">⊞</span>DASHBOARD
+    </button>
+    <button class="nav-tab" onclick="showPage('log')">
+      <span class="icon">📋</span>LOG
+    </button>
+    <button class="nav-tab" onclick="showPage('pinned')">
+      <span class="icon">★</span>PINNED
+    </button>
+    <button class="nav-tab" onclick="showPage('stats')">
+      <span class="icon">◎</span>STATS
+    </button>
+    <button class="nav-tab" onclick="showPage('settings')">
+      <span class="icon">⚙</span>SETTINGS
+    </button>
+  </div>
+</nav>
+
+<!-- DASHBOARD -->
+<div id="page-dashboard" class="page active">
+
+  <!-- TODAY -->
+  <div class="card" style="overflow:hidden">
+    <div class="card-label">TODAY</div>
+    <div class="today-date" id="todayDate"></div>
+    <div id="lockStatusBadge" class="status-badge locked">LOCKED</div>
+    <button class="log-btn" onclick="showPage('log')">Log Today</button>
+    <div style="clear:both;margin-top:0.75rem"></div>
+    <div style="display:flex;gap:0.5rem;margin-top:0.25rem">
+      <button onclick="quickLog('locked')" style="flex:1;background:var(--surface2);border:1.5px solid var(--gold);border-radius:8px;padding:0.5rem;font-family:'Cinzel',serif;font-size:0.6rem;letter-spacing:0.08em;color:var(--gold);cursor:pointer;">🔒 LOCKED TODAY</button>
+      <button onclick="quickLog('unlocked')" style="flex:1;background:var(--surface2);border:1.5px solid var(--blue);border-radius:8px;padding:0.5rem;font-family:'Cinzel',serif;font-size:0.6rem;letter-spacing:0.08em;color:var(--blue);cursor:pointer;">🔓 UNLOCKED TODAY</button>
+    </div>
+  </div>
+
+  <!-- MONTHLY SUMMARY -->
+  <div class="card" id="monthlySummaryCard">
+    <div class="card-label">THIS MONTH</div>
+    <div id="monthlySummaryText" style="font-size:1.05rem;line-height:1.6;font-style:italic;"></div>
+  </div>
+
+  <!-- WARDEN -->
+  <div class="warden-card">
+    <div class="warden-label">THE WARDEN</div>
+    <div class="warden-quote" id="wardenQuote">"Patience is the highest form of devotion."</div>
+  </div>
+
+  <!-- LOCK STATS -->
+  <div class="card-label" style="margin-bottom:0.6rem">🔒 LOCK STATS</div>
+  <div class="big-stat-card">
+    <div class="big-stat-text" id="lockStreakText">Loading...</div>
+  </div>
+  <div class="stat-grid">
+    <div class="stat-tile">
+      <div class="lbl">Current Streak</div>
+      <div class="val" id="currentStreak">0</div>
+      <div class="unit">days locked</div>
+      <div class="bar"><div class="bar-fill" id="streakBar" style="width:0%"></div></div>
+    </div>
+    <div class="stat-tile">
+      <div class="lbl">Record Streak</div>
+      <div class="val" id="recordStreak">0</div>
+      <div class="unit">days locked</div>
+    </div>
+    <div class="stat-tile">
+      <div class="lbl">Toward Record</div>
+      <div class="val" id="towardRecord">0%</div>
+      <div class="unit" style="color:var(--gold)">percent</div>
+    </div>
+    <div class="stat-tile">
+      <div class="lbl">Lifetime Locked</div>
+      <div class="val" id="lifetimeDays" style="font-size:1.4rem">0</div>
+      <div class="unit">days total</div>
+    </div>
+  </div>
+
+  <!-- ORGASM STATS -->
+  <div class="card-label" style="margin-bottom:0.6rem;margin-top:0.5rem">💦 ORGASM STATS</div>
+  <div class="big-stat-card" style="background:#f8e8f0;border-color:#e0b8cc;">
+    <div class="big-stat-text" id="daysSinceText">Loading...</div>
+  </div>
+  <div class="stat-grid">
+    <div class="stat-tile">
+      <div class="lbl">Current Denial</div>
+      <div class="val" id="currentDenial" style="color:var(--red)">0</div>
+      <div class="unit">days since orgasm</div>
+      <div class="bar"><div class="bar-fill" id="denialBar" style="width:0%;background:var(--red)"></div></div>
+    </div>
+    <div class="stat-tile">
+      <div class="lbl">Record Denial</div>
+      <div class="val" id="recordDenial" style="color:var(--red)">0</div>
+      <div class="unit">days without orgasm</div>
+    </div>
+    <div class="stat-tile">
+      <div class="lbl">Toward Record</div>
+      <div class="val" id="towardDenialRecord">0%</div>
+      <div class="unit" style="color:var(--red)">percent</div>
+    </div>
+    <div class="stat-tile">
+      <div class="lbl">Total Orgasms</div>
+      <div class="val" id="totalOrgasms" style="font-size:1.4rem">0</div>
+      <div class="unit">logged</div>
+    </div>
+    <div class="stat-tile">
+      <div class="lbl">Avg. Days Between</div>
+      <div class="val" id="avgDenial" style="font-size:1.4rem;color:var(--red)">—</div>
+      <div class="unit">days on average</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- LOG PAGE -->
+<div id="page-log" class="page">
+  <div class="log-section-title">LOG AN EVENT</div>
+
+  <div class="type-grid">
+    <div class="type-btn selected" onclick="selectType('locked')" id="type-locked">
+      <span class="emoji">🔒</span>
+      <div class="name">LOCKED</div>
+    </div>
+    <div class="type-btn" onclick="selectType('unlocked')" id="type-unlocked">
+      <span class="emoji">🔓</span>
+      <div class="name">UNLOCKED</div>
+    </div>
+    <div class="type-btn" onclick="selectType('orgasm-denied')" id="type-orgasm-denied">
+      <span class="emoji">🚫</span>
+      <div class="name">DENIED</div>
+    </div>
+    <div class="type-btn" onclick="selectType('orgasm-masturbation')" id="type-orgasm-masturbation">
+      <span class="emoji">✋</span>
+      <div class="name">MASTURBATION</div>
+    </div>
+    <div class="type-btn" onclick="selectType('orgasm-sex')" id="type-orgasm-sex">
+      <span class="emoji">❤️</span>
+      <div class="name">SEX</div>
+    </div>
+    <div class="type-btn" onclick="selectType('note')" id="type-note">
+      <span class="emoji">📝</span>
+      <div class="name">NOTE</div>
+    </div>
+  </div>
+
+  <div class="log-section-title">DATE</div>
+  <input type="date" id="logDate" style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:0.75rem;font-family:'Cormorant Garamond',serif;font-size:1rem;color:var(--text);outline:none;margin-bottom:1rem;" />
+
+  <div class="log-section-title">NOTES (optional)</div>
+  <textarea class="notes-input" id="logNotes" placeholder="Any notes for today..."></textarea>
+
+  <button class="submit-btn" onclick="submitLog()">Save Entry</button>
+
+  <div class="log-section-title" style="margin-top:2rem">HISTORY</div>
+  <div id="logHistory"></div>
+</div>
+
+<!-- PINNED -->
+<div id="page-pinned" class="page">
+  <div class="card-label" style="margin-bottom:0.75rem">PINNED COUNTERS</div>
+  <div class="stat-grid" id="pinnedGrid">
+    <!-- generated -->
+  </div>
+
+  <div class="card">
+    <div class="card-label">THE ARCHIVE — <span id="heatmapYear">2026</span></div>
+    <div class="heatmap-month-labels">
+      <div class="heatmap-dow">S</div>
+      <div class="heatmap-dow">M</div>
+      <div class="heatmap-dow">T</div>
+      <div class="heatmap-dow">W</div>
+      <div class="heatmap-dow">T</div>
+      <div class="heatmap-dow">F</div>
+      <div class="heatmap-dow">S</div>
+    </div>
+    <div class="heatmap-grid" id="heatmapGrid"></div>
+    <div class="heatmap-legend">
+      <span><div class="legend-dot" style="background:#9070b8"></div> Locked</span>
+      <span><div class="legend-dot" style="background:var(--blue);opacity:0.6"></div> Unlocked</span>
+      <span><div class="legend-dot" style="background:var(--red);border-radius:50%"></div> Orgasm</span>
+    </div>
+  </div>
+</div>
+
+<!-- STATS -->
+<div id="page-stats" class="page">
+  <div class="card">
+    <div class="card-label">LOCKED VS UNLOCKED</div>
+    <div class="donut-wrap">
+      <canvas id="donutChart" width="180" height="180"></canvas>
+    </div>
+    <div class="heatmap-legend" style="justify-content:center">
+      <span><div class="legend-dot" style="background:#9070b8"></div> Locked</span>
+      <span><div class="legend-dot" style="background:var(--blue);opacity:0.6"></div> Unlocked</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">LOCK STATISTICS</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.6rem;margin-top:0.5rem">
+      <div class="stat-tile">
+        <div class="lbl">This Year</div>
+        <div class="val" id="statYearPct" style="font-size:1.4rem">—</div>
+        <div class="unit">% locked</div>
+      </div>
+      <div class="stat-tile">
+        <div class="lbl">This Month</div>
+        <div class="val" id="statMonthPct" style="font-size:1.4rem">—</div>
+        <div class="unit">% locked</div>
+      </div>
+      <div class="stat-tile">
+        <div class="lbl">Orgasms</div>
+        <div class="val" id="statMonthOrgasms" style="font-size:1.4rem">0</div>
+        <div class="unit">this month</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">MONTHLY BREAKDOWN</div>
+    <table class="month-table" id="monthTable">
+      <thead><tr><th>MONTH</th><th>LOCKED %</th><th>ORGASMS</th></tr></thead>
+      <tbody id="monthBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- SETTINGS PAGE -->
+<div id="page-settings" class="page">
+  <div class="card">
+    <div class="card-label">YOUR NAME</div>
+    <p style="font-size:0.95rem;color:var(--muted);margin-bottom:1rem;font-style:italic">This is used to personalise your greeting.</p>
+    <input type="text" id="settingsName" placeholder="Enter your name..." maxlength="30"
+      style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:0.75rem;font-family:'Cormorant Garamond',serif;font-size:1.1rem;color:var(--text);outline:none;margin-bottom:1rem;" />
+    <button class="submit-btn" onclick="saveName()">Save Name</button>
+  </div>
+
+  <div class="card">
+    <div class="card-label">BACKUP & RESTORE</div>
+    <p style="font-size:0.95rem;color:var(--muted);margin-bottom:1.25rem;font-style:italic;line-height:1.6;">Export your data as a file to keep it safe. Import it later to restore everything.</p>
+    <button class="submit-btn" onclick="exportData()" style="margin-bottom:0.75rem;">⬇ Export Data</button>
+    <div style="position:relative;">
+      <input type="file" id="importFile" accept=".json" onchange="importData(event)"
+        style="position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;" />
+      <button class="submit-btn" style="background:var(--surface2);color:var(--text);border:1.5px solid var(--border);pointer-events:none;">⬆ Import Data</button>
+    </div>
+  </div>
+</div>
+
+<!-- ARCHIVE TAP MODAL -->
+<div class="archive-modal" id="archiveModal">
+  <div class="archive-modal-inner">
+    <div class="archive-modal-label">LOG FOR DATE</div>
+    <div class="archive-modal-date" id="archiveModalDate"></div>
+    <div class="archive-type-grid">
+      <div class="archive-type-btn sel" onclick="archiveSelectType('locked')" id="atype-locked"><span class="e">🔒</span><div class="n">LOCKED</div></div>
+      <div class="archive-type-btn" onclick="archiveSelectType('unlocked')" id="atype-unlocked"><span class="e">🔓</span><div class="n">UNLOCKED</div></div>
+      <div class="archive-type-btn" onclick="archiveSelectType('orgasm-denied')" id="atype-orgasm-denied"><span class="e">🚫</span><div class="n">DENIED</div></div>
+      <div class="archive-type-btn" onclick="archiveSelectType('orgasm-masturbation')" id="atype-orgasm-masturbation"><span class="e">✋</span><div class="n">MASTURBATION</div></div>
+      <div class="archive-type-btn" onclick="archiveSelectType('orgasm-sex')" id="atype-orgasm-sex"><span class="e">❤️</span><div class="n">SEX</div></div>
+      <div class="archive-type-btn" onclick="archiveSelectType('note')" id="atype-note"><span class="e">📝</span><div class="n">NOTE</div></div>
+    </div>
+    <button class="submit-btn" onclick="saveArchiveEntry()" style="margin-bottom:0.5rem;">Save Entry</button>
+    <button class="archive-close" onclick="closeArchiveModal()">Cancel</button>
+  </div>
+</div>
+
+<!-- NAME SETUP MODAL -->
+<div id="nameModal" style="display:none;position:fixed;inset:0;background:rgba(30,24,40,0.7);z-index:500;align-items:center;justify-content:center;padding:2rem;">
+  <div style="background:var(--surface);border-radius:var(--radius);padding:2rem;max-width:340px;width:100%;border:1px solid var(--border);">
+    <div style="font-family:'Cinzel',serif;font-size:1rem;letter-spacing:0.1em;color:var(--gold);margin-bottom:0.5rem;">WELCOME</div>
+    <div style="font-family:'Cormorant Garamond',serif;font-size:1.5rem;margin-bottom:1.25rem;line-height:1.3;">What shall I call you?</div>
+    <input type="text" id="modalNameInput" placeholder="Your name..." maxlength="30"
+      style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:0.75rem;font-family:'Cormorant Garamond',serif;font-size:1.1rem;color:var(--text);outline:none;margin-bottom:1rem;" />
+    <button class="submit-btn" onclick="saveModalName()" style="margin-top:0;">Begin</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────────────
+function load() { return JSON.parse(localStorage.getItem('discipline_v1') || '[]'); }
+function save(d) { localStorage.setItem('discipline_v1', JSON.stringify(d)); }
+
+const WARDEN_QUOTES = [
+  "Locked and devoted. The cage is just a reminder of what matters.",
+  "Denial is the art of wanting without having.",
+  "The longer the wait, the sweeter the surrender.",
+  "Patience is the highest form of devotion.",
+  "Every day locked is a day devoted.",
+  "Control begins in the mind long before it begins in the body.",
+  "Discipline is the quiet power no one sees until it matters.",
+];
+
+// ─── NAVIGATION ──────────────────────────────────────────────────────
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  const tabs = ['dashboard','log','pinned','stats','settings'];
+  const idx = tabs.indexOf(id);
+  document.querySelectorAll('.nav-tab')[idx]?.classList.add('active');
+  if (id === 'dashboard') renderDashboard();
+  if (id === 'log') renderLog();
+  if (id === 'pinned') renderPinned();
+  if (id === 'stats') renderStats();
+  if (id === 'settings') renderSettings();
+}
+
+// ─── LOG ─────────────────────────────────────────────────────────────
+let selectedType = 'locked';
+
+function selectType(t) {
+  selectedType = t;
+  document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById('type-' + t)?.classList.add('selected');
+}
+
+function submitLog() {
+  const date = document.getElementById('logDate').value;
+  const notes = document.getElementById('logNotes').value.trim();
+  if (!date) { toast('Please select a date'); return; }
+
+  const data = load();
+  data.unshift({ id: Date.now(), type: selectedType, date, notes });
+  save(data);
+  document.getElementById('logNotes').value = '';
+  toast('Entry saved ✓');
+  renderLog();
+  renderDashboard();
+}
+
+function quickLog(type) {
+  const today = new Date();
+  const yyyy = today.getFullYear();
+  const mm = String(today.getMonth()+1).padStart(2,'0');
+  const dd = String(today.getDate()).padStart(2,'0');
+  const date = `${yyyy}-${mm}-${dd}`;
+  const data = load();
+  // avoid duplicate same type same day
+  if (data.find(e => e.date === date && e.type === type)) {
+    toast('Already logged for today');
+    return;
+  }
+  data.unshift({ id: Date.now(), type, date, notes: '' });
+  save(data);
+  toast(type === 'locked' ? '🔒 Logged as locked ✓' : '🔓 Logged as unlocked ✓');
+  renderDashboard();
+}
+
+function deleteEntry(id) {
+  save(load().filter(e => e.id !== id));
+  renderLog();
+  renderDashboard();
+  toast('Entry deleted');
+}
+
+function renderLog() {
+  const data = load();
+  const container = document.getElementById('logHistory');
+  if (!data.length) { container.innerHTML = '<div style="color:var(--muted);font-style:italic;font-size:0.9rem;padding:1rem 0">No entries yet.</div>'; return; }
+
+  const typeInfo = {
+    locked: { emoji: '🔒', label: 'Locked', cls: 'locked' },
+    unlocked: { emoji: '🔓', label: 'Unlocked', cls: 'unlocked' },
+    'orgasm-denied': { emoji: '🚫', label: 'Orgasm Denied', cls: 'orgasm' },
+    'orgasm-masturbation': { emoji: '✋', label: 'Orgasm — Masturbation', cls: 'orgasm' },
+    'orgasm-sex': { emoji: '❤️', label: 'Orgasm — Sex', cls: 'orgasm' },
+    note: { emoji: '📝', label: 'Note', cls: '' },
+  };
+
+  container.innerHTML = data.map(e => {
+    const info = typeInfo[e.type] || { emoji: '📝', label: e.type, cls: '' };
+    const d = new Date(e.date + 'T12:00:00');
+    const dateStr = d.toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' });
+    return `<div class="log-entry">
+      <div class="log-icon ${info.cls}">${info.emoji}</div>
+      <div class="log-info">
+        <div class="log-title">${info.label}</div>
+        ${e.notes ? `<div class="log-sub">${e.notes}</div>` : ''}
+      </div>
+      <div class="log-date">${dateStr}</div>
+      <button class="del-log" onclick="deleteEntry(${e.id})">✕</button>
+    </div>`;
+  }).join('');
+}
+
+// ─── COMPUTE HELPERS ─────────────────────────────────────────────────
+function daysBetween(d1, d2) {
+  return Math.round((new Date(d2) - new Date(d1)) / 86400000);
+}
+
+function getStats() {
+  const data = load().slice().sort((a,b) => a.date.localeCompare(b.date));
+  const today = new Date().toISOString().split('T')[0];
+
+  // Last orgasm
+  const orgasmTypes = ['orgasm-masturbation','orgasm-sex'];
+  const orgasms = data.filter(e => orgasmTypes.includes(e.type));
+  const lastOrgasm = orgasms.length ? orgasms[orgasms.length-1].date : null;
+  const daysSinceOrgasm = lastOrgasm ? daysBetween(lastOrgasm, today) : null;
+
+  // Lock streak: count consecutive locked days going backward from today
+  const lockedDays = new Set(data.filter(e => e.type === 'locked').map(e => e.date));
+  const unlockedDays = new Set(data.filter(e => e.type === 'unlocked').map(e => e.date));
+
+  let currentStreak = 0;
+  const d = new Date();
+  while (true) {
+    const key = d.toISOString().split('T')[0];
+    if (lockedDays.has(key) && !unlockedDays.has(key)) { currentStreak++; d.setDate(d.getDate()-1); }
+    else break;
+  }
+
+  // Record streak
+  let maxStreak = 0, streak = 0;
+  const allDates = [];
+  const d2 = new Date(data[0]?.date || today);
+  const end = new Date(today);
+  while (d2 <= end) {
+    const key = d2.toISOString().split('T')[0];
+    allDates.push(key);
+    d2.setDate(d2.getDate() + 1);
+  }
+  allDates.forEach(day => {
+    if (lockedDays.has(day) && !unlockedDays.has(day)) { streak++; maxStreak = Math.max(maxStreak, streak); }
+    else streak = 0;
+  });
+
+  const lifetimeLocked = lockedDays.size;
+
+  // Record denial: longest gap between orgasms
+  let recordDenial = daysSinceOrgasm ?? 0;
+  if (orgasms.length >= 2) {
+    for (let i = 1; i < orgasms.length; i++) {
+      const gap = daysBetween(orgasms[i-1].date, orgasms[i].date);
+      recordDenial = Math.max(recordDenial, gap);
+    }
+  }
+
+  // Average days between orgasms
+  let avgDenial = null;
+  if (orgasms.length >= 2) {
+    const gaps = [];
+    for (let i = 1; i < orgasms.length; i++) gaps.push(daysBetween(orgasms[i-1].date, orgasms[i].date));
+    avgDenial = Math.round(gaps.reduce((a,b) => a+b, 0) / gaps.length);
+  }
+
+  return { daysSinceOrgasm, lastOrgasm, currentStreak, recordStreak: Math.max(maxStreak, currentStreak), recordDenial, avgDenial, lifetimeLocked, lockedDays, unlockedDays, orgasmEntries: orgasms, data };
+}
+
+// ─── DASHBOARD ───────────────────────────────────────────────────────
+function renderDashboard() {
+  const today = new Date();
+  document.getElementById('todayDate').textContent = today.toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' });
+  document.getElementById('wardenQuote').textContent = `"${WARDEN_QUOTES[Math.floor(Math.random()*WARDEN_QUOTES.length)]}"`;
+
+  const stats = getStats();
+
+  // Status badge
+  const badge = document.getElementById('lockStatusBadge');
+  const todayStr = today.toISOString().split('T')[0];
+  const isLocked = stats.lockedDays.has(todayStr) && !stats.unlockedDays.has(todayStr);
+  badge.textContent = isLocked ? 'LOCKED' : 'UNLOCKED';
+  badge.className = 'status-badge ' + (isLocked ? 'locked' : 'unlocked');
+
+  // Lock big stat
+  const lockTxt = document.getElementById('lockStreakText');
+  lockTxt.innerHTML = stats.currentStreak > 0
+    ? `Currently locked for <span class="num" style="color:var(--gold)">${stats.currentStreak}</span> days.`
+    : `<span class="num" style="color:var(--gold)">Not currently</span> logged as locked.`;
+
+  // Lock stats
+  document.getElementById('currentStreak').textContent = stats.currentStreak;
+  document.getElementById('recordStreak').textContent = stats.recordStreak;
+  const lockPct = stats.recordStreak > 0 ? Math.round((stats.currentStreak / stats.recordStreak) * 100) : 0;
+  document.getElementById('towardRecord').textContent = lockPct + '%';
+  document.getElementById('streakBar').style.width = lockPct + '%';
+  document.getElementById('lifetimeDays').textContent = stats.lifetimeLocked;
+
+  // Orgasm big stat
+  const txt = document.getElementById('daysSinceText');
+  if (stats.daysSinceOrgasm !== null) {
+    txt.innerHTML = `It's been <span class="num">${stats.daysSinceOrgasm}</span> days since your last orgasm.`;
+  } else {
+    txt.innerHTML = `<span class="num">No orgasms</span> logged yet.`;
+  }
+
+  // Orgasm stats
+  const denial = stats.daysSinceOrgasm ?? 0;
+  document.getElementById('currentDenial').textContent = denial;
+  document.getElementById('recordDenial').textContent = stats.recordDenial;
+  const denialPct = stats.recordDenial > 0 ? Math.round((denial / stats.recordDenial) * 100) : 0;
+  document.getElementById('towardDenialRecord').textContent = denialPct + '%';
+  document.getElementById('denialBar').style.width = denialPct + '%';
+  document.getElementById('totalOrgasms').textContent = stats.orgasmEntries.length;
+  document.getElementById('avgDenial').textContent = stats.avgDenial ?? '—';
+
+  // Monthly summary
+  const now = new Date();
+  const yr = now.getFullYear(), mo = now.getMonth();
+  let mLocked = 0;
+  for (let d = 1; d <= now.getDate(); d++) {
+    const key = `${yr}-${String(mo+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    if (stats.lockedDays.has(key) && !stats.unlockedDays.has(key)) mLocked++;
+  }
+  const mOrgasms = stats.orgasmEntries.filter(e => {
+    const d = new Date(e.date + 'T12:00:00');
+    return d.getFullYear() === yr && d.getMonth() === mo;
+  }).length;
+  const mPct = now.getDate() ? Math.round((mLocked / now.getDate()) * 100) : 0;
+  const mName = now.toLocaleDateString('en-US', { month: 'long' });
+  const name = getName();
+  let summary = `In ${mName}, `;
+  summary += mPct === 100 ? `you have been locked every single day.` : `you have been locked ${mPct}% of days.`;
+  if (mOrgasms === 0) summary += ` No orgasms this month.`;
+  else if (mOrgasms === 1) summary += ` One orgasm this month.`;
+  else summary += ` ${mOrgasms} orgasms this month.`;
+  document.getElementById('monthlySummaryText').textContent = summary;
+}
+
+// ─── PINNED ──────────────────────────────────────────────────────────
+function renderPinned() {
+  const stats = getStats();
+  const today = new Date().toISOString().split('T')[0];
+
+  // Last sex
+  const lastSex = stats.data.filter(e => e.type === 'orgasm-sex').slice(-1)[0];
+  const lastMast = stats.data.filter(e => e.type === 'orgasm-masturbation').slice(-1)[0];
+  const daysSinceSex = lastSex ? daysBetween(lastSex.date, today) : null;
+  const daysSinceMast = lastMast ? daysBetween(lastMast.date, today) : null;
+
+  document.getElementById('pinnedGrid').innerHTML = `
+    <div class="stat-tile">
+      <div class="lbl">Since Sex</div>
+      <div class="val" style="font-size:2rem">${daysSinceSex ?? '—'}</div>
+      <div class="unit">days ago</div>
+    </div>
+    <div class="stat-tile">
+      <div class="lbl">Since Masturbation</div>
+      <div class="val" style="font-size:2rem">${daysSinceMast ?? '—'}</div>
+      <div class="unit">days ago</div>
+    </div>
+    <div class="stat-tile">
+      <div class="lbl">Since Orgasm</div>
+      <div class="val" style="font-size:2rem">${stats.daysSinceOrgasm ?? '—'}</div>
+      <div class="unit">days ago</div>
+    </div>
+    <div class="stat-tile">
+      <div class="lbl">Days Locked</div>
+      <div class="val" style="font-size:2rem">${stats.currentStreak}</div>
+      <div class="unit">current streak</div>
+    </div>
+  `;
+
+  // Heatmap
+  const year = new Date().getFullYear();
+  document.getElementById('heatmapYear').textContent = year;
+  const cells = [];
+
+  // Jan 1 of this year
+  const jan1 = new Date(year, 0, 1);
+  // pad empty cells from Sunday (0) to the day Jan 1 falls on
+  const startPad = jan1.getDay(); // 0=Sun, 1=Mon, ..., 4=Thu
+  for (let i = 0; i < startPad; i++) cells.push(null);
+
+  // Add all days of the year using local date math (no UTC)
+  const dec31 = new Date(year, 11, 31);
+  const cur = new Date(year, 0, 1);
+  while (cur <= dec31) {
+    const yyyy = cur.getFullYear();
+    const mm = String(cur.getMonth() + 1).padStart(2, '0');
+    const dd = String(cur.getDate()).padStart(2, '0');
+    cells.push(`${yyyy}-${mm}-${dd}`);
+    cur.setDate(cur.getDate() + 1);
+  }
+
+  const orgasmDates = new Set(stats.data.filter(e => ['orgasm-masturbation','orgasm-sex'].includes(e.type)).map(e => e.date));
+  const todayStr = (() => { const t=new Date(); return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`; })();
+  const grid = document.getElementById('heatmapGrid');
+
+  grid.innerHTML = cells.map(day => {
+    if (!day) return `<div></div>`;
+    const dayNum = parseInt(day.split('-')[2], 10);
+    const locked = stats.lockedDays.has(day) && !stats.unlockedDays.has(day);
+    const unlocked = stats.unlockedDays.has(day);
+    const orgasm = orgasmDates.has(day);
+    const isToday = day === todayStr;
+    let cls = '';
+    if (locked) cls = 'locked';
+    else if (unlocked) cls = 'unlocked';
+    if (orgasm) cls += ' orgasm';
+    if (isToday) cls += ' today';
+    const [y, m, dd] = day.split('-');
+    const monthName = new Date(+y, +m-1, 1).toLocaleDateString('en-US', { month:'short' });
+    const title = `${+dd} ${monthName}`;
+    return `<div class="heatmap-cell ${cls}" title="${title}" onclick="openArchiveModal('${day}')"><span class="day-num">${dayNum}</span></div>`;
+  }).join('');
+}
+
+// ─── STATS ───────────────────────────────────────────────────────────
+function renderStats() {
+  const stats = getStats();
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = today.getMonth();
+
+  // Year locked %
+  const yearStart = new Date(year, 0, 1);
+  const daysSoFar = Math.ceil((today - yearStart) / 86400000);
+  let yearLocked = 0;
+  for (let i = 0; i < daysSoFar; i++) {
+    const d = new Date(yearStart); d.setDate(d.getDate() + i);
+    const key = d.toISOString().split('T')[0];
+    if (stats.lockedDays.has(key) && !stats.unlockedDays.has(key)) yearLocked++;
+  }
+  const yearPct = daysSoFar ? Math.round((yearLocked / daysSoFar) * 100) : 0;
+
+  // Month locked %
+  const daysInMonth = new Date(year, month+1, 0).getDate();
+  let monthLocked = 0, monthOrgasms = 0;
+  for (let i = 1; i <= today.getDate(); i++) {
+    const key = `${year}-${String(month+1).padStart(2,'0')}-${String(i).padStart(2,'0')}`;
+    if (stats.lockedDays.has(key) && !stats.unlockedDays.has(key)) monthLocked++;
+  }
+  const monthOrgasmEntries = stats.data.filter(e => {
+    if (!['orgasm-masturbation','orgasm-sex'].includes(e.type)) return false;
+    const d = new Date(e.date + 'T12:00:00');
+    return d.getFullYear() === year && d.getMonth() === month;
+  });
+  const monthPct = today.getDate() ? Math.round((monthLocked / today.getDate()) * 100) : 0;
+
+  document.getElementById('statYearPct').textContent = yearPct + '%';
+  document.getElementById('statMonthPct').textContent = monthPct + '%';
+  document.getElementById('statMonthOrgasms').textContent = monthOrgasmEntries.length;
+
+  // Donut
+  const canvas = document.getElementById('donutChart');
+  const ctx = canvas.getContext('2d');
+  const total = stats.lifetimeLocked + stats.unlockedDays.size || 1;
+  const lockedFrac = stats.lifetimeLocked / total;
+  ctx.clearRect(0, 0, 180, 180);
+  const cx = 90, cy = 90, r = 70, lineW = 22;
+  ctx.lineWidth = lineW;
+  ctx.lineCap = 'butt';
+  // unlocked arc
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, -Math.PI/2, -Math.PI/2 + 2*Math.PI, false);
+  ctx.strokeStyle = '#5a7abf';
+  ctx.globalAlpha = 0.5;
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+  // locked arc
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, -Math.PI/2, -Math.PI/2 + lockedFrac*2*Math.PI, false);
+  ctx.strokeStyle = '#9070b8';
+  ctx.stroke();
+
+  // Monthly table
+  const months = [];
+  for (let m = 0; m <= month; m++) {
+    const mName = new Date(year, m, 1).toLocaleDateString('en-US', { month:'short' });
+    const dInM = new Date(year, m+1, 0).getDate();
+    const cap = m === month ? today.getDate() : dInM;
+    let lk = 0, org = 0;
+    for (let d = 1; d <= cap; d++) {
+      const key = `${year}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      if (stats.lockedDays.has(key) && !stats.unlockedDays.has(key)) lk++;
+    }
+    org = stats.data.filter(e => {
+      if (!['orgasm-masturbation','orgasm-sex'].includes(e.type)) return false;
+      const d = new Date(e.date + 'T12:00:00');
+      return d.getFullYear() === year && d.getMonth() === m;
+    }).length;
+    months.push({ name: mName, pct: cap ? Math.round((lk/cap)*100) : 0, org });
+  }
+
+  document.getElementById('monthBody').innerHTML = months.reverse().map(m =>
+    `<tr><td>${m.name}</td><td class="pct-gold">${m.pct}%</td><td>${m.org || '—'}</td></tr>`
+  ).join('');
+}
+
+// ─── NAME & GREETING ─────────────────────────────────────────────────
+function getName() { return localStorage.getItem('discipline_name') || ''; }
+
+function getGreeting() {
+  const h = new Date().getHours();
+  if (h < 12) return 'Good morning';
+  if (h < 17) return 'Good afternoon';
+  return 'Good evening';
+}
+
+function updateGreeting() {
+  const name = getName();
+  const el = document.getElementById('navGreeting');
+  el.textContent = name ? `${getGreeting()}, ${name}.` : 'Discipline';
+}
+
+function saveModalName() {
+  const val = document.getElementById('modalNameInput').value.trim();
+  if (!val) return;
+  localStorage.setItem('discipline_name', val);
+  document.getElementById('nameModal').style.display = 'none';
+  updateGreeting();
+  toast(`Welcome, ${val} ✓`);
+}
+
+function saveName() {
+  const val = document.getElementById('settingsName').value.trim();
+  if (!val) return;
+  localStorage.setItem('discipline_name', val);
+  updateGreeting();
+  toast(`Name updated ✓`);
+}
+
+function renderSettings() {
+  document.getElementById('settingsName').value = getName();
+}
+
+// ─── ARCHIVE MODAL ───────────────────────────────────────────────────
+let archiveDate = null;
+let archiveType = 'locked';
+
+function openArchiveModal(date) {
+  archiveDate = date;
+  archiveType = 'locked';
+  document.querySelectorAll('.archive-type-btn').forEach(b => b.classList.remove('sel'));
+  document.getElementById('atype-locked').classList.add('sel');
+  const [y,m,d] = date.split('-');
+  const dt = new Date(+y, +m-1, +d);
+  document.getElementById('archiveModalDate').textContent = dt.toLocaleDateString('en-GB', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+  document.getElementById('archiveModal').classList.add('open');
+}
+
+function closeArchiveModal() {
+  document.getElementById('archiveModal').classList.remove('open');
+  archiveDate = null;
+}
+
+function archiveSelectType(t) {
+  archiveType = t;
+  document.querySelectorAll('.archive-type-btn').forEach(b => b.classList.remove('sel'));
+  document.getElementById('atype-' + t).classList.add('sel');
+}
+
+function saveArchiveEntry() {
+  if (!archiveDate) return;
+  const data = load();
+  data.unshift({ id: Date.now(), type: archiveType, date: archiveDate, notes: '' });
+  save(data);
+  closeArchiveModal();
+  toast('Entry saved ✓');
+  renderPinned();
+  renderDashboard();
+}
+
+// ─── EXPORT / IMPORT ─────────────────────────────────────────────────
+function exportData() {
+  const data = { entries: load(), name: getName(), exported: new Date().toISOString() };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `discipline-backup-${new Date().toISOString().split('T')[0]}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('Data exported ✓');
+}
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (data.entries) {
+        save(data.entries);
+        if (data.name) localStorage.setItem('discipline_name', data.name);
+        updateGreeting();
+        renderDashboard();
+        renderLog();
+        toast('Data imported ✓');
+      } else {
+        toast('Invalid backup file');
+      }
+    } catch {
+      toast('Could not read file');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+// ─── TOAST ───────────────────────────────────────────────────────────
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2000);
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────
+const _today = new Date();
+const _mm = String(_today.getMonth() + 1).padStart(2, '0');
+const _dd = String(_today.getDate()).padStart(2, '0');
+document.getElementById('logDate').value = `${_today.getFullYear()}-${_mm}-${_dd}`;
+
+updateGreeting();
+
+// Show name modal on first visit
+if (!getName()) {
+  const modal = document.getElementById('nameModal');
+  modal.style.display = 'flex';
+  document.getElementById('modalNameInput').focus();
+}
+
+// Allow Enter key in modal
+document.getElementById('modalNameInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') saveModalName();
+});
+
+renderDashboard();
+renderLog();
+</script>
+</body>
+</html>
